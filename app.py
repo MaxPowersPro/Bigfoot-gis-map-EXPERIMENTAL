@@ -473,13 +473,13 @@ def nutshell_popup(title_str, metric_str, cue_str="Full details pinned in drawer
     safe_metric = html.escape(str(metric_str))
     safe_cue = html.escape(str(cue_str))
     popup_html = (
-        f"<div style='font-family:sans-serif; width:215px; line-height:1.35;'>"
+        f"<div style='font-family:sans-serif; width:240px; max-height:130px; overflow-y:auto; font-size:12px; line-height:1.35;'>"
         f"<div style='font-weight:bold; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>{safe_title}</div>"
         f"<div style='font-size:11px; color:#222; margin:2px 0;'>{safe_metric}</div>"
         f"<div style='font-size:10px; color:#666; font-style:italic;'>{safe_cue}</div>"
         f"</div>"
     )
-    return folium.Popup(popup_html, max_width=235)
+    return folium.Popup(popup_html, max_width=260, autoPan=False)
 
 INFRASOUND_TYPES = {
     "waterfall": {"label": "🌊 Waterfall / Hydrological", "cause": "High-volume water impact at waterfalls, rapids, or river spillways.", "freq_range": "3 – 15 Hz", "character": "Continuous rumble.", "felt_miles": 12, "travel_miles": 80, "effect": "Falls mostly in the vestibular resonance band (1-7 Hz) — dizziness, pressure headaches, and loss of balance are the most commonly reported effects within the felt zone."},
@@ -1099,7 +1099,10 @@ if show_bfro and sightings_data:
         ).add_to(m)
 
 if show_camps and camps_data:
-    
+    camp_cluster = MarkerCluster(
+        name="Campsites",
+        options={"disableClusteringAtZoom": 11, "maxClusterRadius": 50},
+    ).add_to(m)
     for c in camps_data:
         c_name = c.get("name", "Dispersed Campsite")
         c_type = c.get("type", "Primitive / Dispersed")
@@ -1123,7 +1126,7 @@ if show_camps and camps_data:
             popup=c_popup,
             tooltip=fkey,
             icon=folium.Icon(color="green", icon="campground", prefix="fa"),
-        ).add_to(m)
+        ).add_to(camp_cluster)
 
 if show_audio and audio_data:
     for a in audio_data:
@@ -1426,8 +1429,8 @@ map_state = st_folium(
     m,
     width="100%",
     height=500,
-    key=f"map_{lat:.2f}_{lon:.2f}"
-    
+    key=f"map_{lat:.2f}_{lon:.2f}",
+    returned_objects=["last_object_clicked", "last_object_clicked_tooltip"],
 )
 
 # Resolve clicked map feature into session_state so full details stay pinned in the drawer below
