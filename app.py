@@ -1205,10 +1205,11 @@ if show_turbines and wind_farm_clusters:
             badge=f"{wf['turbine_count']} Turbines",
             body_lines=wf_lines,
         )
-        wf_popup = nutshell_popup(
-            f"🌀 {wf['name']}",
-            f"{wf['turbine_count']} turbines • 0.5–12 Hz • ~{wf['felt_radius_miles']:.0f} mi felt",
-        )
+        def make_wf_popup(_wf=wf):
+            return nutshell_popup(
+                f"🌀 {_wf['name']}",
+                f"{_wf['turbine_count']} turbines • 0.5–12 Hz • ~{_wf['felt_radius_miles']:.0f} mi felt",
+            )
         for poly_coords in wf["polygons_latlon"]:
             folium.Polygon(
                 locations=poly_coords,
@@ -1217,12 +1218,12 @@ if show_turbines and wind_farm_clusters:
                 fill=True,
                 fill_color="#8e44ad",
                 fill_opacity=0.18,
-                popup=wf_popup,
+                popup=make_wf_popup(),
                 tooltip=fkey,
             ).add_to(m)
         folium.Marker(
             [wf["latitude"], wf["longitude"]],
-            popup=wf_popup,
+            popup=make_wf_popup(),
             tooltip=fkey,
             icon=folium.DivIcon(html=turbine_svg, icon_size=(16, 16), icon_anchor=(8, 8)),
         ).add_to(m)
